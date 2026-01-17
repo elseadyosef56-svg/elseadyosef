@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yosef TST — التكنولوجيا تبدأ من هنا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #040712;
+      --panel: rgba(255, 255, 255, 0.05);
+      --panel-strong: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.1);
+      --glow: #37e4ff;
+      --accent: #00c2ff;
+      --accent-2: #6fffc1;
+      --text: #e9f3ff;
+      --muted: #9db2cc;
+      --shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+      --radius: 18px;
+      --grid-line: rgba(255, 255, 255, 0.03);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Cairo', 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 20%, rgba(0, 194, 255, 0.08), transparent 25%), radial-gradient(circle at 80% 10%, rgba(111, 255, 193, 0.08), transparent 30%), radial-gradient(circle at 50% 80%, rgba(0, 153, 255, 0.07), transparent 35%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Space Grotesk', 'Cairo', system-ui, sans-serif;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--text);
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1200px, 92vw);
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 20;
+      background: rgba(4, 7, 18, 0.65);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      transition: all 0.25s ease;
+    }
+
+    .topbar.scrolled {
+      background: rgba(4, 7, 18, 0.92);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 0;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .logo .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff, var(--glow));
+      box-shadow: 0 0 20px rgba(55, 228, 255, 0.7);
+    }
+
+    .logo .tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(0, 194, 255, 0.18), rgba(111, 255, 193, 0.2));
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav-links a {
+      padding: 8px 12px;
+      border-radius: 10px;
+      color: var(--text);
+      font-weight: 600;
+      position: relative;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      inset-inline: 8px;
+      bottom: 6px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+    }
+
+    .nav-links a:hover::after {
+      transform: scaleX(1);
+    }
+
+    .menu-toggle {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .hero {
+      padding: 120px 0 90px;
+      position: relative;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      align-items: center;
+      gap: 32px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0, 194, 255, 0.08), rgba(111, 255, 193, 0.06));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .panel:hover::before {
+      opacity: 1;
+    }
+
+    .panel strong {
+      color: #fff;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(0, 194, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--accent-2);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 3vw + 1rem, 3.5rem);
+      line-height: 1.2;
+      margin: 10px 0;
+    }
+
+    .hero p {
+      max-width: 640px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 24px;
+    }
+
+    .chip {
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 20px 0 26px;
+    }
+
+    .cta-3d {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #041120;
+      background: linear-gradient(145deg, var(--accent), #45e6ff);
+      box-shadow: 0 14px 0 #059cc7, 0 12px 30px rgba(0, 194, 255, 0.4);
+      transform: translateY(0);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.2s ease;
+    }
+
+    .cta-3d.secondary {
+      background: linear-gradient(145deg, #1b2638, #1c3a4c);
+      color: #d7e9ff;
+      box-shadow: 0 14px 0 #0f1d2d, 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .cta-3d:active {
+      transform: translateY(4px);
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.5), 0 10px 18px rgba(0, 194, 255, 0.2);
+      filter: brightness(0.98);
+    }
+
+    .cta-3d span {
+      font-size: 0.95rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .stat {
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(0, 194, 255, 0.08), transparent 50%);
+      opacity: 0.5;
+    }
+
+    .stat-value {
+      display: block;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .stat small {
+      color: var(--muted);
+    }
+
+    section {
+      margin: 34px 0;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title h2 {
+      font-size: 1.6rem;
+    }
+
+    .section-title p {
+      max-width: 480px;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+      backdrop-filter: blur(6px);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(0, 194, 255, 0.45);
+    }
+
+    .card .tag {
+      background: rgba(0, 194, 255, 0.12);
+      border-color: rgba(0, 194, 255, 0.25);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .cs50 {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(130deg, rgba(0, 194, 255, 0.15), rgba(6, 47, 83, 0.9)), url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1600&q=80') center/cover;
+      border: 1px solid rgba(0, 194, 255, 0.3);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .cs50::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 30%, rgba(111, 255, 193, 0.18), transparent 50%);
+    }
+
+    .cs50-content {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      align-items: center;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+      padding: 0;
+      margin: 12px 0 0;
+      list-style: none;
+    }
+
+    .list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .list li::before {
+      content: '•';
+      color: var(--accent);
+      font-weight: 900;
+    }
+
+    .blog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .blog-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+      padding: 16px;
+      display: grid;
+      gap: 8px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .blog-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(0, 194, 255, 0.3);
+    }
+
+    .blog-card small {
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    .contact {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      align-items: center;
+    }
+
+    .contact .cta-3d {
+      width: fit-content;
+    }
+
+    footer {
+      margin: 26px 0 34px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .grid-lines {
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(0deg, transparent 24px, var(--grid-line) 25px),
+        linear-gradient(90deg, transparent 24px, var(--grid-line) 25px);
+      background-size: 26px 26px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .orb {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.6;
+      z-index: 0;
+    }
+
+    .orb.one {
+      background: rgba(0, 194, 255, 0.24);
+      top: -40px;
+      inset-inline-end: 4%;
+    }
+
+    .orb.two {
+      background: rgba(111, 255, 193, 0.2);
+      bottom: 6%;
+      inset-inline-start: 4%;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .nav {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .nav-links {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        display: none;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .hero {
+        padding-top: 100px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-lines" aria-hidden="true"></div>
+  <div class="orb one" aria-hidden="true"></div>
+  <div class="orb two" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container nav">
+      <div class="logo">
+        <div class="dot"></div>
+        Yosef TST
+        <span class="tag">Silicon Valley Grade</span>
+      </div>
+      <button class="menu-toggle" aria-label="فتح القائمة">القائمة</button>
+      <nav class="nav-links" aria-label="روابط رئيسية">
+        <a href="#services">الخدمات</a>
+        <a href="#blog">المدونة التقنية</a>
+        <a href="#cs50">CS50 Libya</a>
+        <a href="#contact">تواصل</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="badge">منصة تكنولوجيا معلومات عربية بمعايير وادي السيليكون</div>
+          <h1>Yosef TST — التكنولوجيا تبدأ من هنا</h1>
+          <p>واجهة تفاعلية عالية الأداء مبنية على معايير UX عميقة، بنية برمجية قابلة للتوسع، وحلول حقيقية تغطي علوم الحاسوب، الذكاء الاصطناعي، وأمن المعلومات.</p>
+          <div class="chips">
+            <div class="chip">علوم الحاسوب</div>
+            <div class="chip">هندسة البرمجيات</div>
+            <div class="chip">AI / ML</div>
+            <div class="chip">Scalable Systems</div>
+            <div class="chip">Cyber Security</div>
+          </div>
+          <div class="cta-group">
+            <a class="cta-3d" href="#services"><span>ابدأ الآن</span></a>
+            <a class="cta-3d secondary" href="#blog"><span>المدونة التقنية</span></a>
+            <a class="cta-3d secondary" href="#contact"><span>تواصل معي</span></a>
+            <a class="cta-3d" href="#cs50"><span>CS50 Libya</span></a>
+          </div>
+          <div class="stats reveal">
+            <div class="stat">
+              <span class="stat-value">+7 مجالات</span>
+              <small>محتوى تقني متقدم يغطي علوم الحاسوب، البنية التحتية، الذكاء الاصطناعي، والأمن السيبراني.</small>
+            </div>
+            <div class="stat">
+              <span class="stat-value">24/12</span>
+              <small>مواعيد العمل: من الساعة 12 صباحًا حتى 12 ليلًا يوميًا (ماعدا الجمعة).</small>
+            </div>
+            <div class="stat">
+              <span class="stat-value">YST</span>
+              <small>شركة YST تبني بنية تكنولوجية بمعايير MIT/Harvard وسوق وادي السيليكون.</small>
+            </div>
+          </div>
+        </div>
+        <div class="panel reveal" style="padding: 22px;">
+          <div class="pill">مؤسس المنصة</div>
+          <h3 style="margin: 12px 0 6px;">يوسف الصيد</h3>
+          <p>مبرمج وباحث في الذكاء الاصطناعي وتكنولوجيا المعلومات، يبني مشاريع برمجية حقيقية وينشر المعرفة التقنية داخل ليبيا وخارجها.</p>
+          <div style="margin: 16px 0;" class="chips">
+            <div class="chip">مختبرات تقنية</div>
+            <div class="chip">واجهات UX/UI قوية</div>
+            <div class="chip">أنظمة ذكاء اصطناعي</div>
+          </div>
+          <div class="grid" style="margin-top: 10px;">
+            <div class="card">
+              <strong>البنية التكنولوجية</strong>
+              <p>حلول بنية تحتية رقمية، نظم سحابية قابلة للتوسع، وأتمتة مبنية على تحليل هندسي عملي.</p>
+            </div>
+            <div class="card">
+              <strong>خدمات الشركات</strong>
+              <p>تطوير مواقع احترافية، حلول أعمال، استشارات تقنية، وبناء واجهات أمامية تفاعلية بمعايير Silicon Valley.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="services">
+      <div class="section-title">
+        <h2>الخدمات والتخصصات التقنية</h2>
+        <p>منصة Yosef TST تقدم محتوى واستشارات عملية في كل ما تحتاجه الشركات والمطورون لبناء منتجات تكنولوجية عالمية.</p>
+      </div>
+      <div class="grid">
+        <div class="card reveal">
+          <span class="pill">علوم الحاسوب</span>
+          <h3>هندسة الخوارزميات</h3>
+          <p>تصميم هياكل بيانات فعّالة، تحليل تعقيد زمني ومساحة، وبناء حلول متقدمة لأداء عالٍ.</p>
+        </div>
+        <div class="card reveal">
+          <span class="pill">هندسة البرمجيات</span>
+          <h3>معماريات قابلة للتوسع</h3>
+          <p>تصميم أنماط معمارية (Microservices، Event-Driven)، توثيق API، واختبارات متواصلة.</p>
+        </div>
+        <div class="card reveal">
+          <span class="pill">AI / ML</span>
+          <h3>ذكاء اصطناعي عملي</h3>
+          <p>نماذج تعلم آلة قابلة للنشر، MLOps، تحسين الأداء، وتفسير النتائج بمنهج بحثي.</p>
+        </div>
+        <div class="card reveal">
+          <span class="pill">البنية التحتية الرقمية</span>
+          <h3>سحابة وشبكات</h3>
+          <p>خطط نشر سحابية، مراقبة الأداء، وتحسين التكلفة مع أمان شبكي متقدم.</p>
+        </div>
+        <div class="card reveal">
+          <span class="pill">أمن المعلومات</span>
+          <h3>Cyber Security</h3>
+          <p>اختبار اختراق، سياسات Zero Trust، تشفير وحوكمة بيانات، وحماية تطبيقات الويب.</p>
+        </div>
+        <div class="card reveal">
+          <span class="pill">Scalable Systems</span>
+          <h3>هندسة الأداء</h3>
+          <p>توسيع الأنظمة عالية الحمل، كَشْف الاختناقات، وتحسين زمن الاستجابة.</p>
+        </div>
+        <div class="card reveal">
+          <span class="pill">تطوير الواجهات</span>
+          <h3>Front-End Interactive UI</h3>
+          <p>واجهات ثلاثية الأبعاد، تأثيرات Hover وTransitions، وتناغم بصري بين التقنية والحداثة.</p>
+        </div>
+        <div class="card reveal">
+          <span class="pill">التطبيقات والأعمال</span>
+          <h3>حلول شركات</h3>
+          <p>تطوير مواقع احترافية، أنظمة ذكاء اصطناعي، ودورات تدريبية تقنية لبناء فرق قوية.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="cs50">
+      <div class="panel cs50 reveal">
+        <div class="cs50-content">
+          <div>
+            <div class="badge">CS50 Libya Initiative</div>
+            <h2 style="margin: 12px 0 6px;">منهج CS50 يصل إلى ليبيا</h2>
+            <p>مبادرة لاستقدام قوة Harvard CS50 إلى ليبيا، لبناء جيل قادر على التفكير الخوارزمي والهندسة البرمجية بعمق أكاديمي.</p>
+            <ul class="list">
+              <li>مختبرات عملية تغطي هياكل البيانات، الخوارزميات، والأنظمة.</li>
+              <li>توجيه لبناء مشاريع حقيقية وكتابة كود بمعايير جامعية.</li>
+              <li>مجتمع متعاون ومحتوى عربي واضح لكل المتعلمين.</li>
+            </ul>
+          </div>
+          <div class="panel" style="background: rgba(0,0,0,0.35); border-color: rgba(0, 194, 255, 0.35);">
+            <strong>لماذا CS50 Libya؟</strong>
+            <p>لأن ليبيا تستحق منصة تعليمية تبني مهارات هندسية حقيقية وتفتح الباب أمام مشاريع تقنية تنافس عالمياً.</p>
+            <div class="chips" style="margin: 12px 0 0;">
+              <div class="chip">تفكير خوارزمي</div>
+              <div class="chip">هندسة برمجيات</div>
+              <div class="chip">مشاريع حقيقية</div>
+            </div>
+            <a class="cta-3d" href="#contact" style="margin-top: 14px;">انضم للمبادرة</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="yst">
+      <div class="section-title">
+        <h2>شركة YST</h2>
+        <p>أول شركة ليبية تبني بنية تكنولوجية محلية متوافقة مع معايير MIT/Harvard وشركات وادي السيليكون.</p>
+      </div>
+      <div class="grid">
+        <div class="card reveal">
+          <strong>رؤية الشركة</strong>
+          <p>إنتاج برمجيات عالية الاعتمادية، تمكين المطورين، وتطبيق الذكاء الاصطناعي في السوق المحلي والعالمي.</p>
+        </div>
+        <div class="card reveal">
+          <strong>خدمات YST</strong>
+          <p>تطوير مواقع احترافية، أنظمة ذكاء اصطناعي، استشارات تقنية، تطوير حلول أعمال، بناء واجهات UX/UI قوية، ودورات تدريبية.</p>
+        </div>
+        <div class="card reveal">
+          <strong>البنية</strong>
+          <p>معايير أداء عالية، نشر سحابي، مراقبة مستمرة، مع أمن سيبراني محكم لضمان جاهزية الإنتاج.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="blog">
+      <div class="section-title">
+        <h2>المدونة التقنية</h2>
+        <p>مقالات وملفات بحثية تعمق المعرفة في علوم الحاسوب، الأمن، الذكاء الاصطناعي، والبنية السحابية.</p>
+      </div>
+      <div class="blog-grid">
+        <div class="blog-card reveal">
+          <small>AI / ML</small>
+          <h3>من النموذج إلى الإنتاج</h3>
+          <p>كيف نبني خط MLOps متكامل لتحويل النماذج إلى خدمات سحابية قابلة للتوسع.</p>
+        </div>
+        <div class="blog-card reveal">
+          <small>Security</small>
+          <h3>Zero Trust في التطبيقات</h3>
+          <p>تطبيق سياسات الوصول الأقل، المراقبة الدقيقة، وتشفير البيانات في الأنظمة الحديثة.</p>
+        </div>
+        <div class="blog-card reveal">
+          <small>Systems</small>
+          <h3>Scalable Systems Design</h3>
+          <p>أنماط هندسية لبناء خدمات عالية التوفر، تصميم واجهات API، وتحليل الأداء.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="section-title">
+        <h2>تواصل معي</h2>
+        <p>للاستشارات التقنية، بناء المنتجات، أو الانضمام للمبادرات التعليمية.</p>
+      </div>
+      <div class="contact panel reveal">
+        <div>
+          <div class="chips">
+            <div class="chip">📞 0915166502</div>
+            <div class="chip">📧 elseadyosef56@gmail.com</div>
+            <div class="chip">⏰ 12 صباحًا - 12 ليلًا (عدا الجمعة)</div>
+          </div>
+          <p style="margin-top: 10px;">سنرد بسرعة لتنسيق مشروعك القادم أو التعاون في مبادرة CS50 Libya.</p>
+        </div>
+        <a class="cta-3d" href="tel:0915166502">اتصال مباشر</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Yosef TST — منصة تكنولوجيا معلومات عربية بمعايير عالمية. نهدف إلى أن تكون ليبيا مركزًا تقنيًا لبناء البرمجيات وتطبيق الذكاء الاصطناعي.
+  </footer>
+
+  <script>
+    const topbar = document.querySelector('.topbar');
+    const navLinks = document.querySelector('.nav-links');
+    const menuToggle = document.querySelector('.menu-toggle');
+
+    const toggleNav = () => {
+      navLinks.classList.toggle('open');
+    };
+
+    menuToggle.addEventListener('click', toggleNav);
+
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 20) {
+        topbar.classList.add('scrolled');
+      } else {
+        topbar.classList.remove('scrolled');
+      }
+    });
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', (e) => {
+        const target = document.querySelector(anchor.getAttribute('href'));
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        navLinks.classList.remove('open');
+      });
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
